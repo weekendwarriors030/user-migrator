@@ -5,6 +5,7 @@ import sys
 
 import ado
 import github
+from cli import CommandError
 
 
 def main():
@@ -51,14 +52,25 @@ def main():
         else:
             print(f"Create GitHub team: {name}")
 
+    failed_invites = []
     for user in users:
         names = user["teams"]
         team_ids = [github_teams[name]["id"] for name in names if name in github_teams]
         print(f"Invite GitHub user: {user['email']} ({', '.join(names)})")
         if apply:
-            github.invite_user(github_organization, user["email"], team_ids)
+            try:
+                github.invite_user(github_organization, user["email"], team_ids)
+            except CommandError as error:
+                if error.http_status != 422:
+                    raise
+                failed_invites.append(user)
 
     print(f"Users: {len(users)}; teams: {len(teams)}; apply: {apply}")
+
+    if failed_invites:
+        print("Users requiring manual follow-up:")
+        for user in failed_invites:
+            print(f"- {user['email']} ({', '.join(user['teams'])})")
 
 
 if __name__ == "__main__":

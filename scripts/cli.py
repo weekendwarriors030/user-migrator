@@ -1,8 +1,22 @@
 """Run Azure DevOps and GitHub CLI commands with pipeline diagnostics."""
 
 import json
+import re
 import shlex
 import subprocess
+
+
+class CommandError(RuntimeError):
+    """A CLI command failed, optionally with an HTTP status from its output."""
+
+    def __init__(self, command, returncode, stderr):
+        self.returncode = returncode
+        self.stderr = stderr or ""
+        match = re.search(r"\bHTTP\s+(\d{3})\b", self.stderr)
+        self.http_status = int(match.group(1)) if match else None
+        super().__init__(
+            f"Command failed with exit code {returncode}: {command}"
+        )
 
 
 def run_json(command, request_body=None):
@@ -34,9 +48,7 @@ def run_json(command, request_body=None):
         print(result.stderr.rstrip(), flush=True)
 
     if result.returncode:
-        raise RuntimeError(
-            f"Command failed with exit code {result.returncode}: {printable_command}"
-        )
+        raise CommandError(printable_command, result.returncode, result.stderr)
     if not result.stdout.strip():
         return None
 
