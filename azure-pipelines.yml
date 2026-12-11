@@ -28,6 +28,26 @@ steps:
         sudo apt-get update -qq
         sudo apt-get install -y gh
       fi
+    displayName: Install GitHub CLI
+
+  - bash: |
+      set -euo pipefail
+      echo "Checking GitHub CLI authentication..."
+      gh auth status --hostname github.com
+
+      echo "Checking authenticated GitHub user..."
+      gh api user --jq '.login'
+
+      echo "Checking access to GitHub organization members..."
+      member_count=$(gh api "orgs/${GH_ORG}/members?per_page=1" --jq 'length')
+      echo "GitHub organization members endpoint is accessible (first page contains ${member_count} member(s))."
+    displayName: Check GitHub authentication and member access
+    env:
+      GH_ORG: $(GH_ORG)
+      GH_TOKEN: $(GH_PAT)
+
+  - bash: |
+      set -euo pipefail
       az extension add --name azure-devops
       python scripts/migrate.py
     displayName: Migrate selected users and teams
