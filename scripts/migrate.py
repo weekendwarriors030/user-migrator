@@ -9,11 +9,17 @@ import github
 
 def main():
     # organization = os.environ["ADO_ORG"]
-    organization = os.environ["ADO_ORG_URL"]
-    project = os.environ["ADO_PROJECT"]
-    github_organization = os.environ["GH_ORG"]
+    organization = os.environ.get("ADO_ORG_URL")
+    project = os.environ.get("ADO_PROJECT")
+    github_organization = os.environ.get("GH_ORG")
     user_contains = os.environ.get("ENV_USER_CONTAINS", "").strip().casefold()
     apply = os.environ.get("APPLY_CHANGES", "false").casefold() == "true"
+
+    print(f"ADO_ORG={organization}", flush=True)
+    print(f"ADO_PROJECT={project}", flush=True)
+    print(f"GH_ORG={github_organization}", flush=True)
+    print(f"ENV_USER_CONTAINS={user_contains}", flush=True)
+    print(f"APPLY_CHANGES={apply}", flush=True)
 
     if not user_contains:
         raise ValueError("Set ENV_USER_CONTAINS to an email substring or '*'.")

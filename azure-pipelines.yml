@@ -28,11 +28,12 @@ steps:
         sudo apt-get update -qq
         sudo apt-get install -y gh
       fi
-      az extension add --name azure-devops --only-show-errors
+      az extension add --name azure-devops
       python scripts/migrate.py
     displayName: Migrate selected users and teams
     env:
       ADO_ORG: $(ADO_ORG)
+      ADO_ORG_URL: $(ADO_ORG_URL)
       ADO_PROJECT: $(ADO_PROJECT)
       GH_ORG: $(GH_ORG)
       ENV_USER_CONTAINS: $(ENV_USER_CONTAINS)

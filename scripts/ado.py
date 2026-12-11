@@ -1,19 +1,11 @@
 """Read Azure DevOps users, teams, and team membership."""
 
-import json
-import subprocess
+from cli import run_json
 
 
 def _run_az_json(*args):
-    result = subprocess.run(
-        ["az", "devops", *args, "--output", "json", "--only-show-errors"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode:
-        raise RuntimeError("Azure DevOps CLI command failed.")
-    return json.loads(result.stdout)
+    command = ["az", "devops", *args, "--output", "json", "--only-show-errors"]
+    return run_json(command)
 
 
 def _items(response):

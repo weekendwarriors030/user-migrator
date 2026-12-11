@@ -1,25 +1,15 @@
 """Create GitHub teams and invite users to an organization."""
 
-import json
-import subprocess
+from cli import run_json
 
 
 def _run_gh_json(*args, body=None):
-    result = subprocess.run(
-        ["gh", "api", *args],
-        input=json.dumps(body) if body is not None else None,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode:
-        raise RuntimeError("GitHub CLI command failed.")
-    return json.loads(result.stdout) if result.stdout.strip() else None
+    return run_json(["gh", "api", *args], request_body=body)
 
 
 def get_teams(organization):
     pages = _run_gh_json(
-        "--paginate", "--slurp", f"orgs/{organization}/teams?per_page=100"
+        "--paginate", f"orgs/{organization}/teams?per_page=100"
     )
     if pages and isinstance(pages[0], list):
         return [team for page in pages for team in page]
