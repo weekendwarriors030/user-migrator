@@ -30,6 +30,9 @@ steps:
       fi
     displayName: Install GitHub CLI
 
+  - bash: gh auth logout
+    displayName: Logout
+
   - bash: |
       set -euo pipefail
       echo "Checking GitHub CLI authentication..."
