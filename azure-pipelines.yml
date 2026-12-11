@@ -30,15 +30,10 @@ steps:
       fi
     displayName: Install GitHub CLI
 
-  - bash: gh auth logout || echo Not logged in
-    displayName: Logout
-
   - bash: |
       set -euo pipefail
       echo "Checking GitHub CLI authentication..."
-      echo $GH_TOKEN
       gh auth status --hostname github.com
-      gh auth token
 
       echo "Checking authenticated GitHub user..."
       gh api user --jq '.login'
