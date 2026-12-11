@@ -1,0 +1,41 @@
+trigger: none
+pr: none
+
+parameters:
+  - name: applyChanges
+    displayName: Apply GitHub changes (otherwise run a dry run)
+    type: boolean
+    default: false
+
+variables:
+  - group: ado-gh-user-migration
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+    persistCredentials: false
+
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.x"
+    displayName: Select Python
+
+  - bash: |
+      set -euo pipefail
+      if ! command -v gh >/dev/null 2>&1; then
+        sudo apt-get update -qq
+        sudo apt-get install -y gh
+      fi
+      az extension add --name azure-devops --only-show-errors
+      python scripts/migrate.py
+    displayName: Migrate selected users and teams
+    env:
+      ADO_ORG: $(ADO_ORG)
+      ADO_PROJECT: $(ADO_PROJECT)
+      GH_ORG: $(GH_ORG)
+      ENV_USER_CONTAINS: $(ENV_USER_CONTAINS)
+      APPLY_CHANGES: ${{ parameters.applyChanges }}
+      AZURE_DEVOPS_EXT_PAT: $(ADO_PAT)
+      GH_TOKEN: $(GH_PAT)
