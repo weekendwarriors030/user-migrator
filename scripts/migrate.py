@@ -8,7 +8,8 @@ import github
 
 
 def main():
-    organization = os.environ["ADO_ORG"]
+    # organization = os.environ["ADO_ORG"]
+    organization = os.environ["ADO_ORG_URL"]
     project = os.environ["ADO_PROJECT"]
     github_organization = os.environ["GH_ORG"]
     user_contains = os.environ.get("ENV_USER_CONTAINS", "").strip().casefold()
