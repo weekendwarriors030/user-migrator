@@ -39,10 +39,10 @@ def run_json(command, request_body=None):
         print(f"Could not start command: {error}", flush=True)
         raise RuntimeError(f"Could not start: {printable_command}") from error
 
-    print(f"Exit code: {result.returncode}", flush=True)
-    if result.stdout:
-        print("stdout:", flush=True)
-        print(result.stdout.rstrip(), flush=True)
+    # print(f"Exit code: {result.returncode}", flush=True)
+    # if result.stdout:
+    #     print("stdout:", flush=True)
+    #     print(result.stdout.rstrip(), flush=True)
     if result.stderr:
         print("stderr:", flush=True)
         print(result.stderr.rstrip(), flush=True)
