@@ -4,6 +4,7 @@ Run the following commands to create var group for azure pipeline
 
 ```bash
 source .env
+export $(cat .env)
 #ADO_ORG=$ORG
 GH_ORG=$ORG
 VAR_GROUP_NAME=user-migration-group
